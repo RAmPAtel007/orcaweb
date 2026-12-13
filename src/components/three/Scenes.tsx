@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { ParticleShape } from "./ParticleShape";
-import { Constellation, PlexusOrca } from "./PlexusOrca";
+import { Constellation } from "./PlexusOrca";
 import { pointer } from "./pointer";
 import type { ShapeName } from "./shapes";
 import { Stage } from "./Stage";
@@ -49,7 +49,7 @@ export function Dust({ count = 700, spread = 14, color = "#7dd3fc" }: { count?: 
   return <points ref={ref} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
-export type SceneVariant = "hero" | "morph" | "orca" | "process" | "cta" | "single";
+export type SceneVariant = "hero" | "morph" | "process" | "cta" | "single";
 
 export type SceneProps = {
   variant: SceneVariant;
@@ -64,25 +64,17 @@ const brand: [string, string, string] = ["#075985", "#22d3ee", "#60a5fa"];
 
 export default function Scene({ variant, shape = "sphere", colors = brand, className, scatterRef, eager }: SceneProps) {
   return (
-    <Stage className={className} eager={eager} cameraZ={variant === "orca" ? 7 : 6}>
+    <Stage className={className} eager={eager} cameraZ={6}>
       {(q) => {
         const intro = !q.reduced;
         const n = (base: number) => Math.round(base * q.factor);
         switch (variant) {
           case "hero":
-            // the orca itself is drawn by the page-wide OceanMorph layer; this is its water
+            // the orca itself is the OrcaVideo clip; this is its water
             return (
               <>
                 <Constellation count={q.mobile ? 30 : 60} width={q.mobile ? 7 : 16} height={q.mobile ? 12 : 9} />
                 <Dust count={n(500)} color="#7dd3fc" />
-              </>
-            );
-          case "orca":
-            return (
-              <>
-                <Constellation count={q.mobile ? 24 : 40} width={12} height={9} />
-                <PlexusOrca layout="center" rotation={[0.12, -0.25, 0.14]} intro={intro} />
-                <Dust count={n(300)} spread={10} color="#7dd3fc" />
               </>
             );
           case "process":

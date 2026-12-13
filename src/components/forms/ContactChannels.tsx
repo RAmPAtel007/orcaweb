@@ -15,11 +15,11 @@ export async function ContactChannels() {
           <a
             href={it.href}
             {...(it.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 transition md:px-6 md:py-5-[border-color,background-color] duration-500 hover:border-biolume/50 hover:bg-sea/[0.06]"
+            className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-5 py-4 transition-[border-color,background-color] duration-500 md:px-6 md:py-5 hover:border-biolume/50 hover:bg-sea/[0.06]"
           >
-            <span>
-              <span className="text-eyebrow block !text-[0.62rem] text-mist">{it.k}</span>
-              <span className="mt-1 block text-sm text-white md:mt-1.5 md:text-lg">{it.v}</span>
+            <span className="min-w-0">
+              <span className="text-tag block text-mist">{it.k}</span>
+              <span className="mt-1 block text-[0.9375rem] text-white [overflow-wrap:anywhere] md:text-base">{it.v}</span>
             </span>
             <span aria-hidden className="text-biolume transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1">
               ↗

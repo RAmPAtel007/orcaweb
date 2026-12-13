@@ -104,13 +104,13 @@ export function ContactForm({ source = "contact", serviceOptions }: { source?: C
 
   if (status === "sent") {
     return (
-      <div role="status" className="relative overflow-hidden rounded-[2rem] border border-biolume/40 bg-sea/[0.08] p-6 text-center md:p-14">
+      <div role="status" className="relative overflow-hidden rounded-panel border border-biolume/40 bg-sea/[0.08] p-6 text-center md:p-14">
         <div aria-hidden className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-aqua to-tide shadow-[0_0_50px_-5px_#22d3ee]">
           <svg viewBox="0 0 24 24" className="h-9 w-9 text-white" fill="none" stroke="currentColor" strokeWidth="2.4">
             <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <h3 className="mt-8 font-[family-name:var(--font-display)] text-3xl font-bold text-white">Message received.</h3>
+        <h3 className="mt-8 text-h2 text-white">Message received.</h3>
         <p className="mx-auto mt-4 max-w-md text-mist">Thank you — our team will connect with you shortly. Your digital journey starts here.</p>
         <button type="button" onClick={() => setStatus("idle")} className="link-underline mt-8 text-sm text-biolume">
           Send another message
@@ -178,13 +178,13 @@ export function ContactForm({ source = "contact", serviceOptions }: { source?: C
       {serviceOptions && (
         <fieldset className="rounded-2xl border border-white/10 p-3.5 md:p-5">
           <legend className="px-2 text-eyebrow text-biolume">Service Interested</legend>
-          <div className="mt-2 flex flex-wrap gap-1.5 md:gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {serviceOptions.map((s) => {
               const on = selected.includes(s);
               return (
                 <label
                   key={s}
-                  className={`cursor-pointer select-none rounded-full border px-3 py-1.5 text-xs transition-all md:px-4 md:py-2 md:text-sm duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-biolume ${
+                  className={`cursor-pointer select-none rounded-full border px-3.5 py-2 text-[0.8125rem] leading-snug transition-all md:px-4 md:text-sm duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-biolume ${
                     on ? "border-biolume bg-sea/25 text-white shadow-[0_0_20px_-6px_#22d3ee]" : "border-white/12 text-mist hover:border-white/30 hover:text-foam"
                   }`}
                 >
@@ -236,7 +236,7 @@ export function ContactForm({ source = "contact", serviceOptions }: { source?: C
         <p className="text-xs text-haze">
           <span className="text-biolume">*</span> Required. We never share your details.
         </p>
-        <MagneticButton type="submit" disabled={status === "sending"} className="md:!px-9 md:!py-5 md:text-base">
+        <MagneticButton type="submit" size="lg" disabled={status === "sending"}>
           {status === "sending" ? (
             <>
               <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />

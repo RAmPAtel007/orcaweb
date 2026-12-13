@@ -5,10 +5,18 @@ import { useEffect, useRef } from "react";
 import { gsap, isCoarsePointer, prefersReducedMotion } from "@/lib/gsap";
 
 type Variant = "primary" | "ghost" | "outline";
+type Size = "sm" | "md" | "lg";
+
+// fixed heights, so buttons side by side always line up whatever their variant
+const sizes: Record<Size, string> = {
+  sm: "h-11 px-5 text-[0.8125rem]",
+  md: "h-12 px-6 text-sm md:h-[3.25rem] md:px-7",
+  lg: "h-12 px-6 text-sm md:h-14 md:px-9 md:text-base",
+};
 
 const styles: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-marine via-aqua to-sea text-white shadow-[0_0_40px_-6px_rgba(34,211,238,0.75)] hover:shadow-[0_0_60px_-4px_rgba(34,211,238,0.95)]",
+    "border border-transparent bg-gradient-to-r from-marine from-25% to-sea bg-origin-border text-white shadow-[0_0_40px_-6px_rgba(34,211,238,0.75)] hover:shadow-[0_0_60px_-4px_rgba(34,211,238,0.95)]",
   ghost: "glass text-foam hover:border-biolume/50",
   outline: "border border-white/20 text-foam hover:border-biolume hover:text-white",
 };
@@ -18,7 +26,9 @@ export function MagneticButton({
   href,
   children,
   variant = "primary",
+  size = "md",
   className = "",
+  full = false,
   strength = 0.35,
   type,
   disabled,
@@ -28,7 +38,10 @@ export function MagneticButton({
   href?: string;
   children: React.ReactNode;
   variant?: Variant;
+  size?: Size;
   className?: string;
+  /** stretch to the width of the container */
+  full?: boolean;
   strength?: number;
   type?: "button" | "submit";
   disabled?: boolean;
@@ -68,7 +81,7 @@ export function MagneticButton({
     };
   }, [strength]);
 
-  const cls = `group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-[0.8rem] font-semibold md:gap-3 md:px-7 md:py-4 md:text-sm tracking-wide transition-[box-shadow,border-color,color,opacity] duration-500 disabled:opacity-50 disabled:pointer-events-none ${styles[variant]} ${className}`;
+  const cls = `group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full font-semibold tracking-wide transition-[box-shadow,border-color,color,opacity] duration-500 disabled:opacity-50 disabled:pointer-events-none ${sizes[size]} ${full ? "w-full" : ""} ${styles[variant]} ${className}`;
 
   const content = (
     <>
@@ -76,7 +89,7 @@ export function MagneticButton({
         aria-hidden
         className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 ease-[var(--ease-expo)] group-hover/btn:translate-x-full"
       />
-      <span ref={inner} className="relative z-10 inline-flex items-center gap-2 md:gap-3">
+      <span ref={inner} className="relative z-10 inline-flex items-center gap-2.5">
         {children}
       </span>
     </>
@@ -111,7 +124,7 @@ export function MagneticButton({
   }
 
   return (
-    <span ref={wrap} className="inline-block will-change-transform">
+    <span ref={wrap} className={`${full ? "block" : "inline-block"} will-change-transform`}>
       {node}
     </span>
   );
@@ -122,7 +135,7 @@ export function Arrow({ className = "" }: { className?: string }) {
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      className={`h-3.5 w-3.5 md:h-4 md:w-4 transition-transform duration-500 ease-[var(--ease-expo)] group-hover/btn:translate-x-1 group-hover/btn:-translate-y-0.5 ${className}`}
+      className={`h-4 w-4 shrink-0 transition-transform duration-500 ease-[var(--ease-expo)] group-hover/btn:translate-x-1 group-hover/btn:-translate-y-0.5 ${className}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"

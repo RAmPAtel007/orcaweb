@@ -22,7 +22,7 @@ async function Clients({ index }: { index?: string }) {
   const [clients, { site }] = await Promise.all([getPublicClients(), getSettings()]);
   if (!clients.length) return null;
   return (
-    <section id="our-clients" className="relative scroll-mt-24 overflow-hidden py-[clamp(2.5rem,10vh,6rem)] max-md:py-10" aria-labelledby="clients-heading">
+    <section id="our-clients" className="relative scroll-mt-24 overflow-hidden section-y" aria-labelledby="clients-heading">
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[30vw] w-[70vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-marine/15 blur-[110px]" />
       <ClientMarquee clients={clients} index={index} allHref={site.clientsPage ? "/our-clients/" : undefined} />
     </section>

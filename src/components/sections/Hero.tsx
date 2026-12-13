@@ -46,7 +46,7 @@ export function Hero({ sub, tagline = "Dominate the Digital Ocean" }: { sub: str
   }, []);
 
   return (
-    <section ref={root} className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-[clamp(2rem,6vh,4rem)] pt-[calc(var(--nav-h)+1rem)]">
+    <section ref={root} className="relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-[clamp(2rem,5vh,3.5rem)] pt-[calc(var(--nav-h)+1rem)]">
       {/* the water column — pure CSS so it's there before WebGL loads: surface light above, abyss below */}
       {/* light only: the water itself is the site-wide OceanBackdrop, so the dot orca (painted
           between the two) swims *behind* the hero copy */}
@@ -55,7 +55,7 @@ export function Hero({ sub, tagline = "Dominate the Digital Ocean" }: { sub: str
       <div aria-hidden className="absolute left-1/2 top-[30%] -z-10 h-[44vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sea/20 blur-[100px]" />
 
       {/* the dot orca (home page particle layer) swims inside this band, behind the copy */}
-      <div aria-hidden data-morph="hero" className="relative mx-auto -mb-[5svh] h-[42svh] w-full max-w-[1320px] shrink-0 lg:-mb-[10svh] lg:h-[62svh]">
+      <div aria-hidden data-morph="hero" className="relative mx-auto -mb-[4svh] h-[42svh] w-full max-w-[1320px] shrink-0 md:h-[50svh] lg:-mb-[8svh] lg:h-[clamp(20rem,100svh-25.5rem,62svh)]">
         {/* the orca: the brand's swimming clip, placed over this band (and escorting on scroll) */}
         <OrcaVideo />
       </div>
@@ -68,7 +68,7 @@ export function Hero({ sub, tagline = "Dominate the Digital Ocean" }: { sub: str
             </span>
           </span>
           <span data-hero-line className="mt-2 block overflow-hidden">
-            <span data-mouse="-6" className="block text-[clamp(0.8rem,1.55vw,1.3rem)] font-semibold uppercase tracking-[0.32em] text-biolume">
+            <span data-mouse="-6" className="block pl-[0.28em] text-[clamp(0.78rem,1.45vw,1.2rem)] font-semibold uppercase tracking-[0.28em] text-biolume">
               {tagline}
             </span>
           </span>
@@ -76,10 +76,10 @@ export function Hero({ sub, tagline = "Dominate the Digital Ocean" }: { sub: str
 
         <div data-depth="3" className="mt-6 flex max-w-xl flex-col items-center">
           <span data-hero-rule aria-hidden className="mb-5 block h-px w-40 origin-center bg-gradient-to-r from-transparent via-biolume/70 to-transparent" />
-          <p data-hero-fade className="text-sm leading-relaxed text-mist md:text-lg">
+          <p data-hero-fade className="text-lead text-balance text-foam/80">
             {sub}
           </p>
-          <div data-hero-fade className="mt-5 flex flex-wrap justify-center gap-2.5 md:mt-7 md:gap-3">
+          <div data-hero-fade className="mt-7 flex flex-wrap justify-center gap-3">
             <MagneticButton href="/contact-us/">
               Let&apos;s Connect <Arrow />
             </MagneticButton>
@@ -93,7 +93,7 @@ export function Hero({ sub, tagline = "Dominate the Digital Ocean" }: { sub: str
       <a
         href="#intro"
         data-hero-fade
-        className="absolute bottom-8 right-[var(--gutter)] hidden items-center gap-3 text-eyebrow text-mist transition-colors hover:text-white xl:flex"
+        className="absolute bottom-8 right-[calc(var(--gutter)+4.5rem)] hidden items-center gap-3 text-eyebrow text-mist transition-colors hover:text-white xl:flex"
       >
         Scroll to dive
         <span className="relative block h-10 w-px overflow-hidden bg-white/15">

@@ -17,9 +17,17 @@ it loop seamlessly.
      - the last T frames past j are morphed into the first T frames from i with optical flow
        (the orca moves from one pose into the other, it never doubles up), and the ribbon that
        is still trailing at the end dissolves over that stretch
+  5. steady and fluid motion:
+     - each frame becomes the median of itself and its two motion-compensated neighbours, which
+       removes single-frame sparkle without softening the outline
+     - the 24 fps loop is doubled to 48 fps with optical-flow in-betweens (also across the seam)
+     - the source clip skips a frame about once a second (the orca moves twice as far there, seen
+       as a jolt): those places are found and get three in-betweens, so the speed stays even
 Outputs: public/brand/orca-swim.mp4 (1280×720), orca-swim-mobile.mp4 (854×480), orca-swim-poster.jpg
 
-Run: python scripts/build-orca-loop.py path/to/clip.mp4
+Run: python scripts/build-orca-loop.py path/to/clip.mp4 [output folder]
+     The search for the loop points takes up to half an hour; it prints the frames it picked, and
+     ORCA_LOOP=18,218 (those frames) skips it on the next run.
      (pip install imageio-ffmpeg opencv-python-headless)
 """
 import glob
@@ -57,7 +65,7 @@ Lp = plate @ LUM
 
 yy, xx = np.mgrid[0:H, 0:W]
 ramp = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
-edge = (ramp(xx, 0, 90) * ramp(W - xx, 0, 90) * ramp(yy, 0, 60) * ramp(H - yy, 0, 60))[..., None]
+edge = (ramp(xx, 0, 90) * ramp(W - xx, 0, 90) * ramp(yy, 0, 28) * ramp(H - yy, 0, 28))[..., None]
 # the clip's corner watermark (a small static sparkle, ~48 px at (1160, 598) in 1280×720) is too
 # small for the blurred plate. Around it the plate is used unblurred (a little brighter, to take
 # its halo too), so the sparkle drops out while the orca still shows when it swims across
@@ -96,11 +104,44 @@ def cut(f):
     a = np.clip(a * m[..., None] * 1.08 * edge, 0, 255) / 255
     # ---- 3. less glow: lift the black point, steepen the curve, keep each pixel's colour ----
     L = a @ LUM
-    g = np.clip((L - 0.28) / 0.72, 0, 1) ** 1.5 * 1.2
+    g = np.clip((L - 0.24) / 0.76, 0, 1) ** 1.3 * 1.2
     return (np.clip(a * (g / np.maximum(L, 1e-4))[..., None], 0, 1) * 255).astype(np.uint8)
 
 
 F = [cut(f) for f in files]
+
+# ---- 5a. flicker removal: median of each frame and its motion-compensated neighbours ----
+DIS = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+MY, MX = np.mgrid[0:H, 0:W].astype(np.float32)
+
+
+def fine(img):
+    return cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY), (0, 0), 1.6)
+
+
+def pull(src, dst, t=1.0):
+    """src moved the fraction t of the way toward dst's pose"""
+    fl = cv2.GaussianBlur(DIS.calc(fine(dst), fine(src), None), (0, 0), 2)  # for each dst pixel: where it was in src
+    return cv2.remap(src, MX + fl[..., 0] * t, MY + fl[..., 1] * t, cv2.INTER_CUBIC)
+
+
+def steady(i):
+    if i in (0, n - 1):
+        return F[i]
+    return np.median(np.stack([pull(F[i - 1], F[i]), F[i], pull(F[i + 1], F[i])]), axis=0).astype(np.uint8)
+
+
+F = [steady(i) for i in range(n)]
+
+
+def jump(i):
+    return float(np.abs(F[i].astype(np.int16) - F[i - 1]).mean())
+
+
+J = np.array([0] + [jump(i) for i in range(1, n)])
+EXTRA = np.array([J[i] - np.median(J[max(1, i - 6):i + 7]) for i in range(n)])
+SKIPS = [i for i in range(2, n - 2) if EXTRA[i] > 0.1 * np.median(J[1:]) and EXTRA[i] == EXTRA[max(1, i - 6):i + 7].max()]
+print("a frame is missing before:", SKIPS)
 
 
 def gray(img):
@@ -134,8 +175,8 @@ def residual(a, b, m):
 
 
 # ---- 4a. best loop points: start i near the beginning, end j near the end (room for T after j) ----
-best = None
-for i in range(0, 24):
+best = (0.0, *map(int, os.environ["ORCA_LOOP"].split(","))) if os.environ.get("ORCA_LOOP") else None
+for i in range(0, 24) if best is None else ():
     for j in range(n - T - 34, n - T):
         m = align(j, i, CRIT_FAST)
         if m is None:
@@ -187,11 +228,33 @@ def morph(k):
 
 # the loop: the morph (lands on I0+T-1), then I0+T … J0-1, which wraps back to the morph (≈ J0)
 SEQ = [morph(k) for k in range(T)] + [placed(i) for i in range(I0 + T, J0)]
+
+# ---- 5b. 24 → 48 fps: an in-between after every frame, wrapping around the seam ----
+FPS = 48
+
+
+def between(a, b, t=0.5):
+    return cv2.addWeighted(pull(a, b, t), 1 - t, pull(b, a, 1 - t), t, 0)
+
+
+FULL = []
+for i, a in enumerate(SEQ):
+    b = SEQ[(i + 1) % len(SEQ)]
+    skipped = i + 1 + I0 in SKIPS
+    FULL += [a] + [between(a, b, t) for t in ((0.25, 0.5, 0.75) if skipped else (0.5,))]
+
+# ---- 5c. soft frame: the trail fades out before the picture's border instead of being cut by it ----
+soft = np.ones((H, W), np.float32)
+for d in (xx, W - 1 - xx, yy, H - 1 - yy):
+    v = ramp(d, 0, 44)
+    soft = soft * (v * v * (3 - 2 * v)).astype(np.float32)
+POSTER = (SEQ[T] * soft[..., None]).astype(np.uint8)
+SEQ = [(f * soft[..., None]).astype(np.uint8) for f in FULL]
 M = len(SEQ)
 
 
 def enc(name, w, h, crf):
-    p = subprocess.Popen([FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-",
+    p = subprocess.Popen([FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-vf", f"scale={w}:{h}:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", os.path.join(OUT, name)], stdin=subprocess.PIPE)
     for f in SEQ:
@@ -203,7 +266,7 @@ def enc(name, w, h, crf):
 enc("orca-swim.mp4", 1280, 720, 27)
 enc("orca-swim-mobile.mp4", 854, 480, 29)
 # poster: a frame with the orca level (the first frames after the seam)
-Image.fromarray(SEQ[T]).resize((960, 540)).save(os.path.join(OUT, "orca-swim-poster.jpg"), quality=80)
+Image.fromarray(POSTER).resize((960, 540)).save(os.path.join(OUT, "orca-swim-poster.jpg"), quality=80)
 for f in ("orca-swim.mp4", "orca-swim-mobile.mp4"):
     print(f, round(os.path.getsize(os.path.join(OUT, f)) / 1024), "KB")
-print("done:", M, "frames", f"({M / 24:.2f} s)")
+print("done:", M, "frames", f"({M / FPS:.2f} s)")

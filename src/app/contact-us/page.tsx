@@ -27,26 +27,26 @@ export default function ContactPage() {
         morph={{ key: "page-contact", colors: ["#0e7490", "#22d3ee", "#a5f3fc"] }}
       />
 
-      <section className="relative pb-[clamp(3rem,10vh,6.5rem)]" aria-labelledby="form-heading">
+      <section className="relative pb-[clamp(3.25rem,2rem+3.6vw,6rem)]" aria-labelledby="form-heading">
         <Glow className="right-0 top-0 h-[40vw] w-[40vw] bg-marine/20" />
-        <div className="container-x grid gap-8 md:gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
-          <div data-reveal="up" className="glass rounded-[1.5rem] p-5 md:rounded-[2rem] md:p-10">
-            <h2 id="form-heading" className="font-[family-name:var(--font-display)] text-xl font-bold text-white md:text-3xl">
+        <div className="container-x grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <div data-reveal="up" className="glass rounded-panel p-5 md:p-10">
+            <h2 id="form-heading" className="max-w-[34ch] text-h3 text-white">
               {contact.formIntro}
             </h2>
-            <div className="mt-5 md:mt-8">
+            <div className="mt-6 md:mt-8">
               <ContactForm source="contact" />
             </div>
           </div>
-          <div>
+          <div className="lg:pt-10">
             <Eyebrow>{contact.direct.eyebrow}</Eyebrow>
-            <h2 data-split="words" className="mt-4 text-display text-[clamp(1.15rem,2.05vw,1.89rem)] md:mt-6">
+            <h2 data-split="words" className="mt-5 text-h2">
               {contact.direct.heading}
             </h2>
-            <p data-reveal="up" className="mt-3 text-sm leading-relaxed text-mist md:mt-6 md:text-base">
+            <p data-reveal="up" className="mt-4 text-copy text-mist">
               {contact.direct.body}
             </p>
-            <div data-reveal="up" className="mt-6 md:mt-10">
+            <div data-reveal="up" className="mt-7">
               <ContactChannels />
             </div>
           </div>

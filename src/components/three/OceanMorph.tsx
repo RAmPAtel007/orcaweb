@@ -104,6 +104,13 @@ function Cloud({ n, size, reduced }: { n: number; size: number; reduced: boolean
     key: "orca",
     target: null as Target | null,
     settled: true,
+    /** the form asked for, and for how long: it must hold still a moment before the dots move */
+    want: "orca",
+    held: 0,
+    colors: ORCA_COLORS,
+    /** where every dot was when the current morph started, and its progress 0..1 */
+    from: null as Float32Array | null,
+    p: 1,
     burst: reduced ? 0 : 1.2,
     opacity: 0,
     swim: 1,
@@ -241,12 +248,24 @@ function Cloud({ n, size, reduced }: { n: number; size: number; reduced: boolean
     }
     if (!rect || !shown()) opacity = 0;
 
-    // ── switch target: the dots burst and re-form ──
-    if (key !== s.key) {
+    // ── switch target ──
+    // on the way out the form just fades; and while the reader scrolls fast past several services
+    // the dots wait, then flow straight into the one they stop at
+    if (opacity === 0) key = s.key;
+    if (key !== s.want) {
+      s.want = key;
+      s.held = 0;
+    } else s.held += delta;
+    if (key === s.key) s.colors = colors;
+    else if (s.held > 0.12 || s.opacity < 0.03 || reduced) {
       s.key = key;
+      s.colors = colors;
       s.target = getTarget(key, n);
+      s.from = (geometry.getAttribute("position").array as Float32Array).slice();
       s.settled = false;
-      if (!reduced) s.burst = 0.45;
+      // out of sight: no need to show the change
+      s.p = reduced || s.opacity < 0.03 ? 1 : 0;
+      if (!reduced) s.burst = s.p ? 0.3 : 0.07;
     }
     // the home orca swims behind the page (z −5, above the OceanBackdrop at −10); icons and
     // page-hero forms draw in front, above the sticky services card (z-20) and hero backgrounds
@@ -290,33 +309,38 @@ function Cloud({ n, size, reduced }: { n: number; size: number; reduced: boolean
 
     // ── morph positions, tones and normals toward the target ──
     if (!s.settled) {
-      const k = reduced ? 1 : 1 - Math.exp(-3.4 * Math.min(delta, 0.25));
+      // eased in and out over about a second, each dot leaving a touch after the one before
+      s.p = Math.min(1, s.p + Math.min(delta, 0.05) / 1.1);
+      const LAG = 0.22;
+      const k = s.p >= 1 ? 1 : 0.12;
+      const rand = geometry.getAttribute("aRand").array as Float32Array;
+      const from = (s.from ??= (geometry.getAttribute("position").array as Float32Array).slice());
       const pa = geometry.getAttribute("position") as THREE.BufferAttribute;
       const ta = geometry.getAttribute("aTone") as THREE.BufferAttribute;
       const sa = geometry.getAttribute("aScale") as THREE.BufferAttribute;
       const SC = sa.array as Float32Array;
       const na = geometry.getAttribute("aNormal") as THREE.BufferAttribute;
       const P = pa.array as Float32Array, T = ta.array as Float32Array, N = na.array as Float32Array;
-      let maxD = 0;
-      for (let i = 0; i < P.length; i++) {
-        const d = target.pos[i] - P[i];
-        P[i] += d * k;
-        N[i] += (target.normal[i] - N[i]) * k;
-        const ad = d < 0 ? -d : d;
-        if (ad > maxD) maxD = ad;
+      for (let i = 0; i < T.length; i++) {
+        const q = Math.min(1, Math.max(0, (s.p * (1 + LAG) - rand[i] * LAG)));
+        const e = q * q * q * (q * (q * 6 - 15) + 10);
+        for (let j = i * 3; j < i * 3 + 3; j++) {
+          P[j] = from[j] + (target.pos[j] - from[j]) * e;
+          N[j] += (target.normal[j] - N[j]) * k;
+        }
       }
       for (let i = 0; i < T.length; i++) {
         T[i] += (target.tone[i] - T[i]) * k;
         SC[i] += ((target.scale ? target.scale[i] : 1) - SC[i]) * k;
       }
       pa.needsUpdate = ta.needsUpdate = sa.needsUpdate = na.needsUpdate = true;
-      if (maxD < 0.002) s.settled = true;
+      if (s.p >= 1) s.settled = true;
     }
     s.burst *= reduced ? 0 : Math.exp(-2.2 * Math.min(delta, 0.25));
     u.uScatter.value = s.burst;
-    const isOrca = key === "orca";
+    const isOrca = s.key === "orca";
     u.uSwim.value += ((isOrca && !reduced ? 1 : 0) - u.uSwim.value) * 0.06;
-    (["uColorA", "uColorB", "uColorC"] as const).forEach((name, i) => u[name].value.lerp(tmp.set(colors[i]), reduced ? 1 : 0.05));
+    (["uColorA", "uColorB", "uColorC"] as const).forEach((name, i) => u[name].value.lerp(tmp.set(s.colors[i]), reduced ? 1 : 0.05));
 
     // ── fit the form into its anchor rectangle (screen px → world units) ──
     const g = group.current;

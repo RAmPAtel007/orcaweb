@@ -1,31 +1,31 @@
 import Link from "next/link";
 /** Shared section primitives (server components). */
 
-export function Eyebrow({ index, children, className = "" }: { index?: string; children: React.ReactNode; className?: string }) {
-  return (
-    <p data-reveal="fade" className={`text-eyebrow flex items-center gap-3 text-biolume ${className}`}>
-      {index && <span className="text-mist/60">{index}</span>}
-      <span aria-hidden className="h-px w-8 bg-gradient-to-r from-biolume to-transparent" />
-      {children}
-    </p>
-  );
-}
-
-export function Heading({
-  as: Tag = "h2",
+export function Eyebrow({
+  index,
   children,
+  center = false,
+  reveal = true,
   className = "",
-  split = "words",
 }: {
-  as?: "h1" | "h2" | "h3";
+  index?: string;
   children: React.ReactNode;
+  /** centred headings: a matching rule on both sides keeps the label optically centred */
+  center?: boolean;
+  /** off where the section animates its own header */
+  reveal?: boolean;
   className?: string;
-  split?: "lines" | "words" | "chars";
 }) {
   return (
-    <Tag data-split={split} className={`text-display text-[clamp(1.53rem,2.98vw,2.92rem)] ${className}`}>
-      {children}
-    </Tag>
+    <p data-reveal={reveal ? "fade" : undefined} className={`text-eyebrow flex items-center gap-3 text-biolume ${center ? "justify-center" : ""} ${className}`}>
+      {index && !center && <span className="text-haze">{index}</span>}
+      <span aria-hidden className={`h-px w-8 shrink-0 ${center ? "bg-gradient-to-l" : "bg-gradient-to-r"} from-biolume to-transparent`} />
+      <span>
+        {index && center && <span className="mr-3 text-haze">{index}</span>}
+        {children}
+      </span>
+      {center && <span aria-hidden className="h-px w-8 shrink-0 bg-gradient-to-r from-biolume to-transparent" />}
+    </p>
   );
 }
 
@@ -40,12 +40,12 @@ export function Marquee({ items, className = "" }: { items: (string | { label: s
       {items.map((t, i) => (
         <li key={i} className="flex items-center whitespace-nowrap">
           {typeof t === "string" ? (
-            <span className="px-5 text-display text-[clamp(1.05rem,2.33vw,2.03rem)] text-foam/90 md:px-8">{t}</span>
+            <span className="px-5 text-h3 text-foam/90 md:px-8">{t}</span>
           ) : (
             <Link
               href={t.href}
               tabIndex={hidden ? -1 : undefined}
-              className="px-5 text-display text-[clamp(1.05rem,2.33vw,2.03rem)] text-foam/90 md:px-8 transition-colors duration-300 hover:text-biolume"
+              className="px-5 text-h3 text-foam/90 md:px-8 transition-colors duration-300 hover:text-biolume"
             >
               {t.label}
             </Link>

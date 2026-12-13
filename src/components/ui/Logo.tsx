@@ -15,13 +15,13 @@ export function Logo({ className = "", priority = true }: { className?: string; 
         height={56}
         priority={priority}
         sizes="56px"
-        className="h-9 w-9 drop-shadow-[0_0_14px_rgba(125,211,252,0.25)] sm:h-14 sm:w-14"
+        className="h-10 w-10 drop-shadow-[0_0_14px_rgba(125,211,252,0.25)] sm:h-12 sm:w-12"
       />
-      <span className="flex flex-col leading-none">
-        <span className="bg-[linear-gradient(180deg,#ffffff_0%,#e3edf3_55%,#a9bccb_100%)] bg-clip-text font-sans text-[0.9rem] font-extrabold tracking-[0.01em] text-transparent sm:text-[1.25rem]">
+      <span className="flex flex-col whitespace-nowrap leading-none">
+        <span className="bg-[linear-gradient(180deg,#ffffff_0%,#e3edf3_55%,#a9bccb_100%)] bg-clip-text font-sans text-base font-extrabold tracking-[0.01em] text-transparent sm:text-[1.1875rem]">
           ORCAWEB DIGITAL
         </span>
-        <span className="mt-1 font-sans text-[0.48rem] font-medium uppercase tracking-[0.08em] text-foam/85 sm:text-[0.64rem]">
+        <span className="mt-1 font-sans text-[0.53rem] font-medium uppercase tracking-[0.07em] text-foam/85 sm:text-[0.63rem]">
           Dominate the Digital Ocean
         </span>
       </span>

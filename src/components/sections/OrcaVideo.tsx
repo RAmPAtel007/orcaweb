@@ -4,27 +4,39 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 /**
- * The hero orca: the brand's swimming-orca clip, with its water cut away and its glow toned down
+ * The site's one orca: the brand's swimming-orca clip, with its water cut away and its glow toned down
  * (scripts/build-orca-loop.py), looped seamlessly so the orca never stops swimming. Shown with
  * mix-blend-mode: screen, the black drops out and the orca swims in the site's own ocean.
  *
  * It lives in a fixed layer behind the page. It sits in the hero band ([data-morph="hero"]) and,
- * as the reader scrolls, glides down to the right and keeps swimming beside the copy (dimmed),
- * then fades out once the services stage ([data-morph-zone="services"]) arrives.
+ * as the reader scrolls, swims down into its own clear space in the next section ([data-orca-rest]),
+ * so it never rests behind text that is being read.
+ * On inner pages it swims inside the page's <OrcaSpot /> boxes ([data-orca]) and scrolls with them;
+ * one clip serves every spot on the page (it moves to the one in view).
  *
- * Hover: the clip is drawn through a small WebGL shader so the orca reacts to the cursor (or a
- * finger) like the particle orca did: its dots are pushed away from the pointer, ripple and
- * jitter, harder the faster the pointer moves, and settle back when it rests or leaves. The
- * plain <video> stays underneath, so without WebGL (or with reduced motion) it simply plays.
+ * Cursor: the same response as the service icons (three/OceanMorph.tsx). The clip is drawn through
+ * a small WebGL shader that pushes the orca's dots softly away from the pointer and lights them up,
+ * and the whole orca leans toward the pointer. The plain <video> stays underneath, so without
+ * WebGL (or with reduced motion) it simply plays.
  */
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
+/** first matching element that is really laid out (skips hidden, kept-alive pages) */
+const rendered = (sel: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(sel)).find((el) => el.getClientRects().length > 0) ?? null;
+
 const MQ = "(max-width: 767px)";
 // bump when the clip is rebuilt (scripts/build-orca-loop.py) so browsers and CDNs fetch the new one
-const CLIP_V = 2;
+const CLIP_V = 3;
+
+/** A place on an inner page where the orca swims. Size it with className; render <OrcaVideo /> once per page. */
+export function OrcaSpot({ className = "" }: { className?: string }) {
+  return <div aria-hidden data-orca className={`pointer-events-none ${className}`} />;
+}
+
 const subscribe = (cb: () => void) => {
   const mq = window.matchMedia(MQ);
   mq.addEventListener("change", cb);
@@ -38,29 +50,46 @@ varying vec2 uv;
 void main(){ uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 
 const FRAG = `
-precision mediump float;
+precision highp float;
 uniform sampler2D tex;
 uniform vec2 m;      // pointer in uv (y up)
-uniform float k;     // hover strength 0..1
-uniform float spd;   // pointer speed 0..1
-uniform float t;
-uniform float asp;   // width / height
+uniform float k;     // strength 0..1
+uniform float asp;   // width / height of the clip
+uniform float s;     // clip height / screen height: the effect keeps one size on screen
 varying vec2 uv;
-float hash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
-void main(){
-  vec2 d = (uv - m) * vec2(asp, 1.0);
+const float PUSH = 0.026;
+const float TIGHT = 170.0;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// colour at offset d (screen heights) from the pointer once the dots there have been pushed
+// outward by push * exp(-r*r*TIGHT): finds where the dot now at d came from
+vec3 pushed(vec2 d, float push){
   float r = length(d);
-  float fall = exp(-r * r / 0.014);            // about a tenth of the frame around the pointer
-  vec2 dir = d / (r + 1e-4);
-  // scatter: sample from nearer the pointer, so the dots are pushed outward
-  vec2 off = dir * fall * (0.04 + 0.035 * spd);
-  // a ripple running out from the pointer
-  off += dir * sin(r * 70.0 - t * 9.0) * fall * 0.006;
-  // wiggle: little patches of dots jitter on their own orbits
-  float h = hash(floor(uv * vec2(asp, 1.0) * 240.0));
-  off += vec2(sin(t * 7.0 + h * 40.0), cos(t * 6.3 + h * 57.0)) * fall * (0.004 + 0.006 * spd);
-  vec2 s = clamp(uv - off * k / vec2(asp, 1.0), 0.001, 0.999);
-  gl_FragColor = vec4(texture2D(tex, s).rgb, 1.0);
+  float q = r;
+  for (int i = 0; i < 6; i++) q = mix(q, r - push * k * exp(-q * q * TIGHT), 0.7);
+  vec2 from = m + d / max(r, 1e-4) * max(q, 0.0) / s / vec2(asp, 1.0);
+  return texture2D(tex, clamp(from, 0.001, 0.999)).rgb * smoothstep(-0.012, 0.006, q);
+}
+void main(){
+  vec2 pos = uv * vec2(asp, 1.0) * s;          // in screen heights: one size on every screen
+  vec2 mp = m * vec2(asp, 1.0) * s;
+  vec2 d = pos - mp;
+  float f = exp(-dot(d, d) * TIGHT) * k;
+  vec3 c = texture2D(tex, uv).rgb;
+  if (f > 0.004) {
+    c = pushed(d, PUSH);
+    // near the pointer the orca breaks into loose grains, each pushed a little differently, so
+    // its solid white patches scatter into dots like the icons instead of bending like glass
+    vec2 g = mat2(0.891, 0.454, -0.454, 0.891) * pos * 210.0; // tilted, rows shifted: no visible grid
+    float row = hash(vec2(floor(g.y), 3.1));
+    g.x += row;
+    vec2 id = floor(g);
+    float h = hash(id);
+    vec2 off = (vec2(h, hash(id + 7.3)) - 0.5) * 0.5;
+    vec3 grain = pushed(((id + 0.5 + off - vec2(row, 0.0)) * mat2(0.891, 0.454, -0.454, 0.891)) / 210.0 - mp, PUSH * (0.55 + 0.9 * h));
+    float dotMask = smoothstep(0.42, 0.12, length(fract(g) - 0.5 - off));
+    c = mix(c, grain * dotMask * 1.7, smoothstep(0.04, 0.4, f));
+  }
+  gl_FragColor = vec4(c * (1.0 + f * 0.7), 1.0);
 }`;
 
 export function OrcaVideo() {
@@ -120,7 +149,7 @@ export function OrcaVideo() {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        for (const n of ["m", "k", "spd", "t", "asp"]) U[n] = gl.getUniformLocation(prog, n);
+        for (const n of ["m", "k", "asp", "s"]) U[n] = gl.getUniformLocation(prog, n);
       }
     }
     let shown = false; // the canvas covers the video once it has drawn a frame
@@ -134,15 +163,18 @@ export function OrcaVideo() {
     };
     if (prog && vv.requestVideoFrameCallback) vfc = vv.requestVideoFrameCallback(onVideoFrame);
 
-    // pointer, in viewport px; hover strength and speed ease in and out
-    const ptr = { x: -1e4, y: -1e4, lx: -1e4, ly: -1e4, moved: -10, k: 0, spd: 0, last: 0 };
+    // pointer in viewport px (x, y trail it smoothly); a mouse always counts, a finger while it moves
+    const ptr = { tx: 0, ty: 0, x: 0, y: 0, on: false, mouse: false, moved: -10, k: 0, last: 0, rx: 0, ry: 0 };
     const onMove = (e: PointerEvent) => {
-      ptr.x = e.clientX;
-      ptr.y = e.clientY;
+      ptr.tx = e.clientX;
+      ptr.ty = e.clientY;
+      if (!ptr.on) [ptr.x, ptr.y] = [ptr.tx, ptr.ty];
+      ptr.on = true;
+      ptr.mouse = e.pointerType === "mouse";
       ptr.moved = performance.now() / 1000;
     };
     const onLeave = () => {
-      ptr.moved = -10;
+      ptr.on = false;
     };
     if (prog) {
       window.addEventListener("pointermove", onMove, { passive: true });
@@ -150,7 +182,7 @@ export function OrcaVideo() {
       document.documentElement.addEventListener("pointerleave", onLeave);
     }
 
-    const draw = (w: number, ht: number) => {
+    const draw = (cx: number, cy: number, w: number, ht: number) => {
       if (!gl || !prog || v.readyState < 2) return;
       const now = performance.now() / 1000;
       const dt = Math.min(0.05, ptr.last ? now - ptr.last : 1 / 60);
@@ -167,67 +199,88 @@ export function OrcaVideo() {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
         fresh = false;
       }
-      // pointer → uv of the box (y up); strength follows recent movement over the box
-      const r = el.getBoundingClientRect();
-      const mx = (ptr.x - r.left) / r.width;
-      const my = 1 - (ptr.y - r.top) / r.height;
-      const over = mx > -0.1 && mx < 1.1 && my > -0.1 && my < 1.1;
-      const active = over && now - ptr.moved < 1.4;
-      const sp = Math.hypot(ptr.x - ptr.lx, ptr.y - ptr.ly) / Math.max(dt, 1e-3) / 1800; // ~1 at a brisk flick
-      ptr.lx = ptr.x;
-      ptr.ly = ptr.y;
-      ptr.k += ((active ? 1 : 0) - ptr.k) * (1 - Math.exp(-(active ? 6 : 2.2) * dt));
-      ptr.spd += (Math.min(1, sp) - ptr.spd) * (1 - Math.exp(-5 * dt));
-      gl.uniform2f(U.m, mx, my);
+      const ease = 1 - Math.exp(-8 * dt);
+      ptr.x += (ptr.tx - ptr.x) * ease;
+      ptr.y += (ptr.ty - ptr.y) * ease;
+      const active = ptr.on && (ptr.mouse || now - ptr.moved < 1.2);
+      ptr.k += ((active ? 1 : 0) - ptr.k) * (1 - Math.exp(-5 * dt));
+      gl.uniform2f(U.m, (ptr.x - cx) / w + 0.5, 0.5 - (ptr.y - cy) / ht);
       gl.uniform1f(U.k, ptr.k);
-      gl.uniform1f(U.spd, ptr.spd);
-      gl.uniform1f(U.t, now % 1000);
-      gl.uniform1f(U.asp, r.width / Math.max(1, r.height));
+      gl.uniform1f(U.asp, w / ht);
+      gl.uniform1f(U.s, ht / window.innerHeight);
+      // lean toward the mouse, like the icons do
+      const lean = ptr.on && ptr.mouse ? 1 : 0;
+      ptr.ry += (lean * (ptr.x / window.innerWidth - 0.5) * 14 - ptr.ry) * (1 - Math.exp(-2.5 * dt));
+      ptr.rx += (lean * (0.5 - ptr.y / window.innerHeight) * 10 - ptr.rx) * (1 - Math.exp(-2.5 * dt));
+      cv!.style.transform = `perspective(${Math.round(w * 1.4)}px) rotateX(${ptr.rx.toFixed(2)}deg) rotateY(${ptr.ry.toFixed(2)}deg)`;
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!shown) {
         shown = true;
         cv!.style.opacity = "1";
+        v.style.opacity = "0"; // keeps playing underneath; only the drawn orca leans and scatters
       }
     };
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
-      const hero = document.querySelector<HTMLElement>('[data-morph="hero"]');
-      if (!hero) {
-        el.style.opacity = "0";
-        return;
-      }
+      // Next keeps visited pages mounted but hidden, so only count what is really rendered:
+      // otherwise the hidden home page would keep steering the orca of the page being read
+      const hero = rendered('[data-morph="hero"]');
       const W = window.innerWidth;
       const H = window.innerHeight;
+      if (!hero) {
+        // inner page: the spot showing the most of itself, if any
+        let spot: DOMRect | null = null;
+        let most = 0;
+        document.querySelectorAll("[data-orca]").forEach((s) => {
+          const r = s.getBoundingClientRect();
+          const seen = Math.min(r.bottom, H) - Math.max(r.top, 0);
+          if (seen > most) [spot, most] = [r, seen];
+        });
+        if (spot) {
+          const { left, top, width, height } = spot as DOMRect;
+          const w = Math.min(width, (height * 16) / 9);
+          place(left + width / 2, top + height / 2, w, 1);
+        } else place(0, 0, 16, 0);
+        return;
+      }
       const desk = W >= 1024;
       const h = hero.getBoundingClientRect();
-      const z = document.querySelector('[data-morph-zone="services"]')?.getBoundingClientRect();
+      const rest = rendered("[data-orca-rest]")?.getBoundingClientRect();
 
-      // hero spot: centred on the band. The clip's swim uses its whole frame (the orca climbs,
-      // loops and dives), so the frame must fit the screen: never taller than ~72% of it
-      const hw = desk ? Math.min(W * 0.9, Math.max(h.height * 2.05, W * 0.58), ((H * 0.72) * 16) / 9) : W * 1.35;
+      // hero spot: centred, standing on the band's lower edge. The clip's swim uses its whole frame
+      // (the orca climbs, loops and dives), so the frame ends just below the top of the title: the
+      // flukes may brush the big name but never cross the tagline or the copy
+      const hh = Math.min(h.height * 1.12, (W * (desk ? 0.9 : 1.35) * 9) / 16);
+      const hw = (hh * 16) / 9;
       const hcx = h.left + h.width / 2;
-      const hcy = h.top + h.height * (desk ? 0.54 : 0.5);
-      // escort spot: right side, beside the copy
-      const e = desk
-        ? { cx: W * 0.74, cy: H * 0.46, w: W * 0.62 }
-        : { cx: W * 0.62, cy: H * 0.22, w: W * 1.05 };
+      const hcy = h.bottom - H * 0.025 - hh / 2;
+      if (!rest) {
+        place(hcx, hcy, hw, 1);
+        return;
+      }
+      // swim from the hero to the resting spot while that spot rises from the bottom of the screen
+      // to its middle; faint on the way, as it crosses the copy in between
+      const rcy = rest.top + rest.height / 2;
+      const p = smooth(H * 1.05, H * 0.62, rcy);
+      const rw = Math.min(rest.width, (rest.height * 16) / 9);
+      place(
+        hcx + (rest.left + rest.width / 2 - hcx) * p,
+        hcy + (rcy - hcy) * p,
+        hw + (rw - hw) * p,
+        1 - 0.8 * Math.sin(Math.PI * p),
+      );
+    };
 
-      const p = smooth(0, H * 0.55, H * 0.62 - h.bottom);
-      const w = hw + (e.w - hw) * p;
-      const cx = hcx + (e.cx - hcx) * p;
-      // the hero spot is tied to the page; the escort spot to the screen
-      const cy = h.bottom > 0 ? hcy + (e.cy - hcy) * p : e.cy;
-      const dim = desk ? 0.55 : 0.42;
-      let o = 1 + (dim - 1) * p;
-      if (z) o *= 1 - smooth(H * 0.75, H * 0.35, z.top); // the services stage takes over
+    /** put the clip on screen (centre, width, opacity); it only plays while it can be seen */
+    const place = (cx: number, cy: number, w: number, o: number) => {
       const ht = (w * 9) / 16;
-
+      if (cy + ht / 2 < 0 || cy - ht / 2 > window.innerHeight) o = 0;
       el.style.width = `${w}px`;
       el.style.height = `${ht}px`;
       el.style.transform = `translate3d(${cx - w / 2}px, ${cy - ht / 2}px, 0)`;
       el.style.opacity = o.toFixed(3);
-      if (o > 0.01) draw(w, ht);
+      if (o > 0.01) draw(cx, cy, w, ht);
 
       const want = o > 0.01 && !document.hidden && !still;
       if (want && !playing) {
@@ -245,12 +298,14 @@ export function OrcaVideo() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
+      v.pause(); // the page may only be hidden, not gone
       if (gl && !gl.isContextLost()) {
         if (tex) gl.deleteTexture(tex);
         if (buf) gl.deleteBuffer(buf);
         if (prog) gl.deleteProgram(prog);
       }
       if (cv) cv.style.opacity = "0";
+      v.style.opacity = "";
     };
   }, [mounted, mobile]);
 

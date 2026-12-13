@@ -8,7 +8,8 @@ export type Step = { title: string; body: string };
 
 /**
  * Sticky storytelling: a rising particle helix (growth) stays pinned while the
- * steps scroll by; a glowing progress rail fills with scroll.
+ * steps scroll by; a glowing progress rail fills with scroll. Below lg there is no column for
+ * the helix, so only the steps show (it would sit on top of their text).
  */
 export function ProcessJourney({ steps }: { steps: Step[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -45,11 +46,11 @@ export function ProcessJourney({ steps }: { steps: Step[] }) {
 
   return (
     <div ref={root} className="grid gap-8 lg:grid-cols-2 lg:gap-20">
-      <div className="sticky top-[calc(var(--nav-h)+1rem)] h-[26vh] self-start max-lg:-mb-[18vh] md:h-[38vh] max-lg:opacity-50 lg:h-[calc(100svh-var(--nav-h)-2rem)]">
+      <div className="sticky top-[calc(var(--nav-h)+1rem)] hidden h-[min(42rem,calc(100svh-var(--nav-h)-2rem))] self-start lg:block">
         <div aria-hidden className="absolute inset-[15%] rounded-full bg-marine/30 blur-[90px]" />
         <LazyScene variant="process" scatterRef={scatter} className="absolute inset-0" />
       </div>
-      <ol data-steps className="relative space-y-3 pl-8 md:space-y-6 md:pl-14">
+      <ol data-steps className="relative space-y-4 pl-8 md:space-y-6 md:pl-14">
         <span aria-hidden className="absolute bottom-0 left-3 top-0 w-px bg-white/10 md:left-5" />
         <span
           aria-hidden
@@ -60,17 +61,17 @@ export function ProcessJourney({ steps }: { steps: Step[] }) {
           <li
             key={s.title}
             data-step
-            className="group relative rounded-3xl border border-white/[0.07] bg-white/[0.02] p-5 transition-[background-color,border-color] duration-700 md:p-9 [&.is-active]:border-biolume/40 [&.is-active]:bg-sea/[0.07]"
+            className="group relative rounded-card border border-white/[0.08] bg-white/[0.03] p-6 transition-[background-color,border-color] duration-700 md:p-8 [&.is-active]:border-biolume/40 [&.is-active]:bg-sea/[0.07]"
           >
             <span
               aria-hidden
-              className="absolute -left-[1.6rem] top-6 h-3 w-3 rounded-full border border-biolume bg-abyss transition-all duration-500 md:-left-[2.65rem] md:top-9 group-[.is-active]:scale-125 group-[.is-active]:bg-biolume group-[.is-active]:shadow-[0_0_16px_#22d3ee]"
+              className="absolute -left-[26.5px] top-[1.7rem] h-3 w-3 rounded-full border border-biolume bg-abyss transition-all duration-500 md:-left-[42.5px] md:top-[2.2rem] group-[.is-active]:scale-125 group-[.is-active]:bg-biolume group-[.is-active]:shadow-[0_0_16px_#22d3ee]"
             />
             <p className="text-eyebrow text-biolume">Step {String(i + 1).padStart(2, "0")}</p>
-            <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-lg font-bold md:mt-3 tracking-tight text-white md:text-3xl">
+            <h3 className="mt-3 text-h3 text-white">
               {s.title}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-mist md:mt-4 md:text-base">{s.body}</p>
+            <p className="mt-2 text-copy text-mist md:mt-3">{s.body}</p>
           </li>
         ))}
       </ol>

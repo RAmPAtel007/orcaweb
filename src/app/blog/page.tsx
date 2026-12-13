@@ -36,18 +36,14 @@ export default function BlogIndex() {
         morph={{ key: "page-blog", colors: ["#075985", "#38bdf8", "#e0f2fe"] }}
       />
 
-      <section className="pb-[clamp(3rem,10vh,6rem)]" aria-label="Articles">
+      <section className="pb-[clamp(3.25rem,2rem+3.6vw,6rem)]" aria-label="Articles">
         <div className="container-x">
-          <div data-stagger className="grid items-end gap-10 border-b border-white/[0.06] pb-8 md:pb-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div data-stagger className="border-b border-white/[0.06] pb-6 md:pb-14">
             <BlogCard post={lead} large />
-            <div data-stagger-item className="hidden space-y-6 lg:block">
-              <p className="text-eyebrow text-biolume">Featured</p>
-              <p className="text-lg leading-relaxed text-mist">{lead.summary}</p>
-            </div>
           </div>
-          <div data-stagger className="mt-8 grid gap-x-8 gap-y-4 md:mt-16 md:grid-cols-2 md:gap-y-16 lg:grid-cols-3">
-            {rest.map((p, i) => (
-              <BlogCard key={p.slug} post={p} index={i + 1} />
+          <div data-stagger className="mt-6 grid gap-x-6 gap-y-6 md:mt-14 md:grid-cols-2 md:gap-y-12 lg:grid-cols-3 lg:gap-x-8">
+            {rest.map((p) => (
+              <BlogCard key={p.slug} post={p} />
             ))}
           </div>
         </div>

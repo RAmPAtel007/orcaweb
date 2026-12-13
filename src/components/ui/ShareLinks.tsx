@@ -14,7 +14,7 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
     { label: "WhatsApp", href: `https://wa.me/?text=${t}%20${u}` },
   ];
   return (
-    <div className="rounded-[1.5rem] border border-white/[0.08] p-6">
+    <div className="rounded-card border border-white/[0.08] p-6">
       <p className="text-eyebrow text-biolume">Share Post</p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {links.map((l) => (
@@ -23,7 +23,7 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex rounded-full border border-white/12 px-3.5 py-2 text-xs text-foam/85 transition-colors hover:border-biolume hover:text-white"
+              className="inline-flex h-9 items-center rounded-full border border-white/12 px-4 text-xs text-foam/85 transition-colors hover:border-biolume hover:text-white"
             >
               {l.label}
             </a>
@@ -41,7 +41,7 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
                 /* clipboard blocked — no-op */
               }
             }}
-            className="inline-flex rounded-full border border-white/12 px-3.5 py-2 text-xs text-foam/85 transition-colors hover:border-biolume hover:text-white"
+            className="inline-flex h-9 items-center rounded-full border border-white/12 px-4 text-xs text-foam/85 transition-colors hover:border-biolume hover:text-white"
           >
             <span aria-live="polite">{copied ? "Copied ✓" : "Copy link"}</span>
           </button>

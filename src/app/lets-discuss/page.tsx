@@ -26,16 +26,16 @@ export default function LetsDiscussPage() {
         crumbs={[{ name: "Let’s Discuss", href: "/lets-discuss/" }]}
         morph={{ key: "page-discuss", colors: ["#1e3a8a", "#60a5fa", "#bae6fd"] }}
       >
-        <p data-reveal="up" data-delay="0.4" className="mt-4 font-[family-name:var(--font-display)] text-base font-semibold text-biolume md:mt-6 md:text-xl">
+        <p data-reveal="up" data-delay="0.4" className="mt-5 max-w-2xl text-h4 text-biolume">
           {contact.discuss.sub}
         </p>
       </PageHero>
-      <section className="pb-[clamp(3rem,10vh,6.5rem)]" aria-label="Schedule a call form">
-        <div className="container-x grid gap-8 md:gap-14 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-          <div data-reveal="up" className="glass rounded-[1.5rem] p-5 md:rounded-[2rem] md:p-10">
+      <section className="pb-[clamp(3.25rem,2rem+3.6vw,6rem)]" aria-label="Schedule a call form">
+        <div className="container-x grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+          <div data-reveal="up" className="glass rounded-panel p-5 md:p-10">
             <ContactForm source="lets-discuss" serviceOptions={services.map((s) => s.fullTitle)} />
           </div>
-          <div data-reveal="up" className="lg:pt-4">
+          <div data-reveal="up">
             <ContactChannels />
           </div>
         </div>

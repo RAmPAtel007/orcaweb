@@ -103,12 +103,12 @@ export function Nav({ postSlugs = [], email, phone, showClients = false }: { pos
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <nav aria-label="Primary" className="container-x flex h-[var(--nav-h)] items-center justify-between gap-6">
-          <Link href="/" aria-label={`${site.name} — home`} className="relative z-[60] shrink-0">
+        <nav aria-label="Primary" className="container-x flex h-[var(--nav-h)] items-center justify-between gap-6 lg:grid lg:gap-4 lg:grid-cols-[1fr_auto_1fr]">
+          <Link href="/" aria-label={`${site.name} — home`} className="relative z-[60] shrink-0 justify-self-start">
             <Logo />
           </Link>
 
-          <ul className="hidden items-center gap-6 lg:flex xl:gap-9">
+          <ul className="hidden items-center gap-5 lg:flex xl:gap-9">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
@@ -116,18 +116,15 @@ export function Nav({ postSlugs = [], email, phone, showClients = false }: { pos
                   aria-current={isActive(item.href) ? "page" : undefined}
                   className="link-underline group relative whitespace-nowrap py-2 text-[0.78rem] font-medium uppercase tracking-[0.12em] xl:text-[0.82rem] xl:tracking-[0.16em] text-foam/70 transition-colors hover:text-white aria-[current=page]:text-white"
                 >
-                  {isActive(item.href) && (
-                    <span aria-hidden className="absolute -left-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-biolume shadow-[0_0_10px_#22d3ee]" />
-                  )}
                   {item.label}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3 justify-self-end">
             <div className="hidden sm:block">
-              <MagneticButton href="/contact-us/" className="whitespace-nowrap !px-6 !py-3">
+              <MagneticButton href="/contact-us/" size="sm">
                 Let&apos;s Talk <Arrow />
               </MagneticButton>
             </div>
@@ -137,7 +134,7 @@ export function Nav({ postSlugs = [], email, phone, showClients = false }: { pos
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="relative z-[60] grid h-10 w-10 place-items-center md:h-12 md:w-12 rounded-full border border-white/15 lg:hidden"
+              className="relative z-[60] grid h-11 w-11 place-items-center rounded-full border border-white/15 lg:hidden"
             >
               <span className="relative block h-3 w-5">
                 <span
@@ -158,7 +155,7 @@ export function Nav({ postSlugs = [], email, phone, showClients = false }: { pos
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className="fixed inset-0 z-[55] hidden flex-col justify-between bg-[radial-gradient(120%_70%_at_100%_0%,#083344_0%,#05192a_45%,#020910_85%)] px-[var(--gutter)] pb-10 pt-[calc(var(--nav-h)+2rem)] lg:hidden"
+        className="fixed inset-0 z-[55] hidden flex-col justify-between gap-8 overflow-y-auto bg-[radial-gradient(120%_70%_at_100%_0%,#083344_0%,#05192a_45%,#020910_85%)] px-[var(--gutter)] pb-10 pt-[calc(var(--nav-h)+2rem)] lg:hidden"
       >
         <ul className="flex flex-col gap-1">
           {nav.map((item, i) => (
@@ -167,7 +164,7 @@ export function Nav({ postSlugs = [], email, phone, showClients = false }: { pos
                 href={item.href}
                 data-menu-item
                 aria-current={isActive(item.href) ? "page" : undefined}
-                className="flex items-baseline gap-4 py-1 text-display text-[clamp(1.3rem,4.65vw,2.25rem)] text-foam/80 aria-[current=page]:text-gradient"
+                className="flex items-baseline gap-4 py-2 text-h2 text-foam/80 aria-[current=page]:text-gradient"
               >
                 <span className="text-eyebrow text-biolume/70">0{i + 1}</span>
                 {item.label}

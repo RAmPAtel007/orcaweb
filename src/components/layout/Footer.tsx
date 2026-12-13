@@ -8,12 +8,12 @@ export async function Footer() {
   const { contact, site: siteSettings } = await getSettings();
   const nav = navItems(siteSettings.clientsPage);
   return (
-    <footer data-site-chrome className="relative isolate overflow-hidden border-t border-white/[0.06] bg-[linear-gradient(180deg,#020910,#03111c)] pt-12 md:pt-24">
+    <footer data-site-chrome className="relative isolate overflow-hidden border-t border-white/[0.06] bg-[linear-gradient(180deg,#020910,#03111c)] pt-14 md:pt-20">
       <div aria-hidden className="absolute -bottom-40 left-1/2 -z-10 h-[420px] w-[80vw] -translate-x-1/2 rounded-full bg-marine/25 blur-[120px]" />
-      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-9 pb-10 md:gap-14 md:pb-16 lg:grid-cols-[1.4fr_1fr_1.2fr]">
-        <div className="col-span-2 space-y-4 md:space-y-6 lg:col-span-1">
+      <div className="container-x grid gap-10 md:grid-cols-2 md:gap-x-12 md:gap-y-12 lg:grid-cols-[1.25fr_1fr_1fr] lg:gap-16">
+        <div className="space-y-5 md:col-span-2 lg:col-span-1">
           <Logo priority={false} />
-          <p className="max-w-xs text-xs leading-relaxed text-mist md:text-sm">
+          <p className="max-w-sm text-sm leading-relaxed text-mist">
             <span className="block font-semibold text-foam">Dominate the Digital Ocean</span>
             {contact.footerBlurb}
           </p>
@@ -24,7 +24,7 @@ export async function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex rounded-full border border-white/10 px-3 py-1.5 text-[0.7rem] text-mist md:px-4 md:py-2 md:text-xs transition-colors hover:border-biolume hover:text-white"
+                  className="inline-flex h-9 items-center rounded-full border border-white/12 px-4 text-xs text-mist transition-colors hover:border-biolume hover:text-white"
                 >
                   {s.label}
                 </a>
@@ -33,12 +33,12 @@ export async function Footer() {
           </ul>
         </div>
 
-        <nav aria-label="Quick links" className="col-span-2 md:col-span-1">
-          <h2 className="text-eyebrow mb-4 text-biolume md:mb-6">Quick Links</h2>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-[0.82rem] md:grid-cols-1 md:gap-y-3 md:text-sm">
+        <nav aria-label="Quick links">
+          <h2 className="text-eyebrow mb-5 text-biolume">Quick Links</h2>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[0.9375rem]">
             {[...nav, { label: "Let’s Discuss", href: "/lets-discuss/" }, { label: "Privacy Policy", href: "/privacy-policy/" }].map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="link-underline text-foam/80 hover:text-white">
+                <Link href={l.href} className="link-underline inline-block py-1.5 text-foam/80 hover:text-white">
                   {l.label}
                 </Link>
               </li>
@@ -46,26 +46,26 @@ export async function Footer() {
           </ul>
         </nav>
 
-        <div className="col-span-2 md:col-span-1">
-          <h2 className="text-eyebrow mb-4 text-biolume md:mb-6">Stay Tuned With Us</h2>
-          <ul className="space-y-2.5 md:space-y-4">
+        <div>
+          <h2 className="text-eyebrow mb-5 text-biolume">Stay Tuned With Us</h2>
+          <ul className="space-y-1">
             {contact.emails.map((e) => (
               <li key={e}>
-                <a href={`mailto:${e}`} className="link-underline text-sm text-foam hover:text-white md:text-lg">
+                <a href={`mailto:${e}`} className="link-underline inline-block py-1.5 text-[0.9375rem] text-foam hover:text-white md:text-base">
                   {e}
                 </a>
               </li>
             ))}
             {contact.phones.map((p) => (
               <li key={p}>
-                <a href={phoneHref(p)} className="link-underline text-sm text-foam hover:text-white md:text-lg">
+                <a href={phoneHref(p)} className="link-underline inline-block py-1.5 text-[0.9375rem] text-foam hover:text-white md:text-base">
                   {p}
                 </a>
               </li>
             ))}
             {contact.whatsapp && (
               <li>
-                <a href={whatsappHref(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="link-underline text-xs text-mist hover:text-white md:text-sm">
+                <a href={whatsappHref(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="link-underline inline-block py-1.5 text-[0.9375rem] text-mist hover:text-white">
                   Chat on WhatsApp
                 </a>
               </li>
@@ -74,16 +74,17 @@ export async function Footer() {
         </div>
       </div>
 
-      <div aria-hidden className="container-x select-none overflow-hidden">
-        <p className="text-display translate-y-[18%] whitespace-nowrap text-center text-[clamp(3rem,15.5vw,16rem)] leading-none text-transparent [-webkit-text-stroke:1px_rgba(103,232,249,0.28)]">
+      {/* filled, not stroked: the variable display face has overlapping strokes that an outline exposes */}
+      <div aria-hidden className="container-x mt-10 select-none overflow-hidden md:mt-12">
+        <p className="text-display translate-y-[16%] whitespace-nowrap bg-[linear-gradient(180deg,rgba(103,232,249,0.2),rgba(103,232,249,0.02)_85%)] bg-clip-text text-center text-[clamp(3rem,15.5vw,15rem)] leading-none text-transparent">
           ORCAWEB
         </p>
       </div>
 
       <div className="border-t border-white/[0.06]">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-[0.7rem] text-haze md:flex-row md:py-6 md:text-xs">
+        <div className="container-x flex flex-col items-center justify-between gap-2 pb-20 pt-6 text-center text-xs text-haze md:flex-row md:py-7 md:pr-[calc(var(--gutter)+4rem)] md:text-left">
           <p>© ORCAWEB DIGITAL. All Rights Reserved</p>
-          <p className="text-eyebrow !text-[0.62rem]">{site.tagline}</p>
+          <p className="text-tag">{site.tagline}</p>
         </div>
       </div>
     </footer>

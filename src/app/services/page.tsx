@@ -27,14 +27,14 @@ export default function ServicesPage() {
         }}
       />
       <OceanMorphLazy />
-      <PageHero eyebrow={servicesPage.eyebrow} title={servicesPage.heading} intro={servicesPage.intro} crumbs={[{ name: "Services", href: "/services/" }]} morph={{ key: "orca", colors: ["#0b5a96", "#33c2f0", "#b8f4ff"] }} />
+      <PageHero eyebrow={servicesPage.eyebrow} title={servicesPage.heading} intro={servicesPage.intro} crumbs={[{ name: "Services", href: "/services/" }]} orca />
 
-      <section className="relative pb-[clamp(3rem,10vh,6rem)]" aria-labelledby="services-list">
+      <section className="relative pb-[clamp(3.25rem,2rem+3.6vw,6rem)]" aria-labelledby="services-list">
         <div className="container-x">
-          <h2 id="services-list" data-split="words" className="mb-5 text-display text-[clamp(1.15rem,2.1vw,2rem)] md:mb-10">
+          <h2 id="services-list" data-split="words" className="section-head text-h2">
             {servicesPage.listHeading}
           </h2>
-          <ServicesShowcase services={services} detailed />
+          <ServicesShowcase services={services} />
         </div>
       </section>
 
