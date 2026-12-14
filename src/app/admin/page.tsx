@@ -8,7 +8,7 @@ import { readSettingsFresh } from "@/lib/settings";
 import Link from "next/link";
 import { logout } from "./actions";
 import { AddClientForm, ClientRow, LoginForm } from "./AdminUI";
-import { AdminTabs, ContactForm, EnquiriesPanel, HomeTextForm, SampleNotice, SectionsForm, SiteSettingsForm } from "./SettingsUI";
+import { AdminTabs, ContactForm, EnquiriesPanel, HomeTextForm, SectionsForm, SiteSettingsForm } from "./SettingsUI";
 import { Dashboard } from "./Dashboard";
 import { buildDashboard } from "./dashboard-data";
 import { readEnquiries } from "@/lib/enquiries";
@@ -36,11 +36,9 @@ async function Gate() {
   const dashboard = await buildDashboard(enquiries, clients);
   const unread = dashboard.enquiries.unread;
   const emailReady = !!(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL);
-  const samples = clients.filter((c) => c.sample).length;
 
   const clientsPanel = (
     <>
-      <SampleNotice count={samples} />
       <section aria-labelledby="add-heading">
         <h2 id="add-heading" className="font-[family-name:var(--font-display)] text-xl font-semibold text-white">
           Add a client
@@ -56,7 +54,7 @@ async function Gate() {
           <p className="text-xs text-haze">Order here = order on the site</p>
         </div>
         {clients.length === 0 ? (
-          <p className="mt-6 rounded-2xl border border-dashed border-white/15 p-10 text-center text-mist">No clients yet. The section stays hidden on the website until you add one.</p>
+          <p className="mt-6 rounded-2xl border border-dashed border-white/15 p-10 text-center text-mist">No clients yet. The section stays hidden on the website until you add one. The separate Our Clients page is switched on in Settings.</p>
         ) : (
           <ul className="mt-6 space-y-3">
             {clients.map((c, i) => (

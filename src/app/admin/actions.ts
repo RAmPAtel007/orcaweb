@@ -134,14 +134,6 @@ export async function deleteClient(id: string) {
   updateTag(CLIENTS_TAG);
 }
 
-export async function removeSampleClients() {
-  await requireAdmin();
-  await mutateClients((list) => {
-    for (let i = list.length - 1; i >= 0; i--) if (list[i].sample) list.splice(i, 1);
-  });
-  updateTag(CLIENTS_TAG);
-}
-
 /* ── website settings ── */
 
 const lines = (fd: FormData, key: string, maxItems: number, maxLen: number) =>

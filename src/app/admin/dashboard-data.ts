@@ -15,7 +15,7 @@ export type DashboardData = {
   devices: Ranked;
   clientClicks: Ranked;
   enquiries: { total: number; unread: number; week: number; recent: Enquiry[] };
-  clients: { shown: number; total: number; samples: number };
+  clients: { shown: number; total: number };
 };
 
 const lastDays = (n: number, from = new Date()) =>
@@ -56,6 +56,6 @@ export async function buildDashboard(enquiries: Enquiry[], clients: Client[]): P
       week: enquiries.filter((e) => new Date(e.at).getTime() > weekAgo).length,
       recent: enquiries.slice(0, 5),
     },
-    clients: { shown: clients.filter((c) => c.visible).length, total: clients.length, samples: clients.filter((c) => c.sample).length },
+    clients: { shown: clients.filter((c) => c.visible).length, total: clients.length },
   };
 }

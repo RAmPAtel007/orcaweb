@@ -181,7 +181,8 @@ export default async function Home() {
         </section>
       )}
 
-      {on.clients && <ClientsSection index={idx()} />}
+      {/* not numbered: it hides itself while there are no clients, which would leave a gap */}
+      {on.clients && <ClientsSection />}
 
       {on.values && <ValuesStack intro={h.valuesIntro} index={idx()} />}
 

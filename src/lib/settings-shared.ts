@@ -81,7 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
     ctaBody: home.cta.body,
   },
   sections: Object.fromEntries(SECTIONS.map((s) => [s.key, true])) as SectionSettings,
-  site: { clientsPage: true, enquiryEmails: ["orcawebdigital@gmail.com"] },
+  site: { clientsPage: false, enquiryEmails: ["orcawebdigital@gmail.com"] },
 };
 
 export const phoneHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;

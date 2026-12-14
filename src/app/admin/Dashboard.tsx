@@ -144,8 +144,7 @@ export function Dashboard({ data, clientsPage }: { data: DashboardData; clientsP
       </div>
 
       <p className="text-xs leading-relaxed text-haze">
-        Clients: {data.clients.shown} shown of {data.clients.total}
-        {data.clients.samples ? ` (${data.clients.samples} samples)` : ""} · Our Clients page is {clientsPage ? "on" : "off"}. Visitor numbers are counted
+        Clients: {data.clients.shown} shown of {data.clients.total} · Our Clients page is {clientsPage ? "on" : "off"}. Visitor numbers are counted
         privately on this server (no cookies, nothing personal stored); a visitor is counted once per day.
       </p>
     </div>

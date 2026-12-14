@@ -114,7 +114,7 @@ export function AddClientForm() {
 
 /* ── one row: view / edit ── */
 
-type Row = { id: string; name: string; url: string; visible: boolean; src: string; sample?: boolean };
+type Row = { id: string; name: string; url: string; visible: boolean; src: string };
 
 export function ClientRow({ client: c, first, last }: { client: Row; first: boolean; last: boolean }) {
   const [editing, setEditing] = useState(false);
@@ -137,7 +137,6 @@ export function ClientRow({ client: c, first, last }: { client: Row; first: bool
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-white">
             {c.name}
-            {c.sample && <span className="ml-2 rounded-full bg-amber-300/15 px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider text-amber-200">Sample</span>}
             {!c.visible && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider text-mist">Hidden</span>}
           </p>
           {c.url ? (

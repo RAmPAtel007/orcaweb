@@ -48,11 +48,11 @@ Open **`/admin/`** (for example `https://orcawebdigital.com/admin/`) to see how 
 - **Dashboard**: visitors today, in the last 7 and 30 days, a 30-day chart, the most viewed pages, where visitors come from, their devices, client-logo clicks and the latest enquiries. Visits are counted privately on your own server: no cookies, no Google Analytics, nothing personal stored. A visitor is counted once per day.
 - **Enquiries**: every message sent from the Contact Us and Let’s Discuss forms, with call, WhatsApp and email shortcuts. Mark enquiries as read or new, delete them, or download them all as a CSV for Excel or Google Sheets.
 - **Clients**: the client logos. Add a client (name, logo, and a link to a page on this site or an external page), then edit, replace the logo, hide or show, reorder, or delete. On the website only the logo is shown; clicking it opens the link.
-  - Until you change the list, **8 sample clients** (fictional brands, marked "Sample") are shown. Use **Remove all samples** to clear them.
+  - The list starts empty: the home page section appears with the first client you add. Switch on the separate page in **Settings**.
 - **Contact & Social**: email addresses, phone numbers, WhatsApp number (leave empty to hide the WhatsApp button), footer text and social links, used across the whole site.
 - **Home Page Text**: every heading and paragraph on the home page.
 - **Home Sections**: switch each home page section on or off (including Our Clients); section numbers adjust automatically.
-- **Settings**: switch the separate **Our Clients page** (`/our-clients/`, with its menu link) on or off, and choose which inboxes receive form enquiries (default `orcawebdigital@gmail.com`).
+- **Settings**: switch the separate **Our Clients page** (`/our-clients/`, with its menu link) on or off (off by default), and choose which inboxes receive form enquiries (default `orcawebdigital@gmail.com`).
 
 Each settings tab has **Reset to original**, which restores the original website text. The originals live in `src/content/site.ts`; admin edits are saved as overrides in `data/settings.json`.
 

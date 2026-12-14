@@ -4,7 +4,7 @@ import { readClients } from "./clients-store";
 
 export const CLIENTS_TAG = "clients";
 
-export type PublicClient = { id: string; name: string; src: string; url: string; sample?: boolean };
+export type PublicClient = { id: string; name: string; src: string; url: string };
 
 /** Visible clients for the website. Cached; the admin panel refreshes it on every change. */
 export async function getPublicClients(): Promise<PublicClient[]> {
@@ -12,7 +12,7 @@ export async function getPublicClients(): Promise<PublicClient[]> {
   cacheTag(CLIENTS_TAG);
   cacheLife("days");
   const list = await readClients();
-  return list.filter((c) => c.visible).map((c) => ({ id: c.id, name: c.name, src: logoSrc(c.logo), url: c.url, sample: c.sample }));
+  return list.filter((c) => c.visible).map((c) => ({ id: c.id, name: c.name, src: logoSrc(c.logo), url: c.url }));
 }
 
 export const logoSrc = (file: string) => (file.startsWith("/") ? file : `/api/client-logo/${file}`);

@@ -7,18 +7,16 @@ import { DATA_DIR, readJson, updateJson } from "./data-dir";
 /**
  * Client logos managed from /admin, stored in <DATA_DIR>/clients.json, with uploaded logo
  * files in <DATA_DIR>/logos/ (served by /api/client-logo/<file>).
- * Until the list is first saved, a set of clearly-marked SAMPLE clients is shown so the
- * section can be previewed; delete or replace them from the admin panel.
+ * Until a client is added the list is empty and the home page section stays hidden.
  */
 export type Client = {
   id: string;
   name: string;
-  logo: string; // an uploaded file name inside logos/, or a /clients-sample/… path
+  logo: string; // an uploaded file name inside logos/, or a /public path
   url: string; // "" = logo is not clickable; "/…" = a page on this site; else https://…
   visible: boolean;
   order: number;
   createdAt: string;
-  sample?: boolean;
 };
 
 const LIST = "clients.json";
@@ -27,37 +25,15 @@ export const LOGO_DIR = path.join(DATA_DIR, "logos");
 export const MAX_LOGO_BYTES = 1.5 * 1024 * 1024;
 export const LOGO_FILE_RE = /^[a-f0-9]{24}\.(png|jpg|webp|svg|avif|gif)$/;
 
-const SAMPLES: [string, string, string][] = [
-  ["Bluefin Foods", "bluefin-foods", "/services/social-media-marketing/"],
-  ["Coral Living", "coral-living", "/services/meta-advertising-facebook-instagram-ads/"],
-  ["Tidewater Realty", "tidewater-realty", "/services/content-marketing-strategy/"],
-  ["Nautilus Fitness", "nautilus-fitness", "/services/ott-advertising/"],
-  ["Seaglass Studio", "seaglass-studio", "/services/e-commerce-solutions/"],
-  ["Harbor & Co.", "harbor-co", "/services/television-advertising/"],
-  ["Pearl Jewels", "pearl-jewels", "/services/ai-tools-digital-enhancement/"],
-  ["Driftwood Café", "driftwood-cafe", "/services/social-media-marketing/"],
-];
-const sampleClients = (): Client[] =>
-  SAMPLES.map(([name, file, url], i) => ({
-    id: `sample-${file}`,
-    name,
-    logo: `/clients-sample/${file}.svg`,
-    url,
-    visible: true,
-    order: i,
-    createdAt: "2026-12-05T00:00:00.000Z",
-    sample: true,
-  }));
-
 const sorted = (list: Client[]) => list.sort((a, b) => a.order - b.order);
 
 export async function readClients(): Promise<Client[]> {
   const raw = await readJson<Client[]>(LIST);
-  return Array.isArray(raw) ? sorted(raw) : sampleClients();
+  return Array.isArray(raw) ? sorted(raw) : [];
 }
 
 export function mutateClients<T>(fn: (list: Client[]) => Promise<T> | T): Promise<T> {
-  return updateJson<Client[], T>(LIST, sampleClients, async (list) => {
+  return updateJson<Client[], T>(LIST, () => [], async (list) => {
     if (!Array.isArray(list)) list = [];
     const result = await fn(list);
     sorted(list).forEach((c, i) => (c.order = i));

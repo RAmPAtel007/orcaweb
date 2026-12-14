@@ -6,7 +6,6 @@ import { SECTIONS, type ContactSettings, type HomeSettings, type SectionSettings
 import {
   deleteEnquiry,
   readAllEnquiries,
-  removeSampleClients,
   resetSettings,
   saveContact,
   saveHomeText,
@@ -217,30 +216,6 @@ export function SectionsForm({ value, customized }: { value: SectionSettings; cu
       </ul>
       <SaveBar pending={pending} state={state} group="sections" customized={customized} />
     </form>
-  );
-}
-
-/* ── sample clients banner ── */
-
-export function SampleNotice({ count }: { count: number }) {
-  const [busy, start] = useTransition();
-  if (!count) return null;
-  return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] px-5 py-4 text-sm text-amber-100">
-      <p>
-        <strong>{count} sample clients</strong> are showing on the website so you can preview the section. Replace them with your real clients.
-      </p>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => {
-          if (confirm(`Remove all ${count} sample clients from the website?`)) start(() => removeSampleClients());
-        }}
-        className="rounded-full border border-amber-200/40 px-4 py-2 text-xs font-semibold hover:bg-amber-200/10 disabled:opacity-50"
-      >
-        {busy ? "Removing…" : "Remove all samples"}
-      </button>
-    </div>
   );
 }
 
