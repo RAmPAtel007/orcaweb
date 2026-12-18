@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { navItems, site } from "@/content/site";
-import { phoneHref } from "@/lib/settings-shared";
+import { phoneHref } from "@/lib/settings/settings-shared";
 import { MagneticButton, Arrow } from "@/components/ui/Magnetic";
 import { Logo } from "@/components/ui/Logo";
 import { useLenis } from "./SmoothScroll";

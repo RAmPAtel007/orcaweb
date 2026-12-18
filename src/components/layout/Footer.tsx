@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { navItems, site } from "@/content/site";
-import { getSettings } from "@/lib/settings";
-import { phoneHref, whatsappHref } from "@/lib/settings-shared";
+import { getSettings } from "@/lib/settings/settings";
+import { phoneHref, whatsappHref } from "@/lib/settings/settings-shared";
 import { Logo } from "@/components/ui/Logo";
 
 export async function Footer() {

@@ -1,7 +1,7 @@
 import "server-only";
 import { dayKey, readAnalytics, type Day } from "@/lib/analytics";
-import type { Client } from "@/lib/clients-store";
-import type { Enquiry } from "@/lib/enquiries";
+import type { Client } from "@/lib/clients/clients-store";
+import type { Enquiry } from "@/lib/contact/enquiries";
 
 export type Ranked = { label: string; value: number }[];
 export type DashboardData = {

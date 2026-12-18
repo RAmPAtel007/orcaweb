@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { MagneticButton, Arrow } from "@/components/ui/Magnetic";
-import { validateContact, type ContactPayload, type FieldErrors } from "@/lib/contact-schema";
+import { validateContact, type ContactPayload, type FieldErrors } from "@/lib/contact/contact-schema";
 
 type Status = "idle" | "sending" | "sent" | "error";
 

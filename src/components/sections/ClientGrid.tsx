@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { PublicClient } from "@/lib/clients";
+import type { PublicClient } from "@/lib/clients/clients";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { ClientLogo } from "./ClientLogo";
 

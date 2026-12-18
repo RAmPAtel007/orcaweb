@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getPublicClients } from "@/lib/clients";
-import { getSettings } from "@/lib/settings";
+import { getPublicClients } from "@/lib/clients/clients";
+import { getSettings } from "@/lib/settings/settings";
 import { ClientMarquee } from "./ClientMarquee";
 
 /**

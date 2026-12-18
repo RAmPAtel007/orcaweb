@@ -9,7 +9,7 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Tracker } from "@/components/layout/Tracker";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 import { site } from "@/content/site";
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings/settings";
 import { posts } from "@/content/blog";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });

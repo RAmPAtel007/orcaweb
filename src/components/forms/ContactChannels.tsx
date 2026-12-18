@@ -1,5 +1,5 @@
-import { getSettings } from "@/lib/settings";
-import { phoneHref, whatsappHref } from "@/lib/settings-shared";
+import { getSettings } from "@/lib/settings/settings";
+import { phoneHref, whatsappHref } from "@/lib/settings/settings-shared";
 
 export async function ContactChannels() {
   const { contact } = await getSettings();

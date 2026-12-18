@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { readJson, updateJson } from "./data-dir";
+import { readJson, updateJson } from "@/lib/data-dir";
 import { DEFAULT_SETTINGS, type Settings, type SettingsGroup } from "./settings-shared";
 
 export const SETTINGS_TAG = "settings";

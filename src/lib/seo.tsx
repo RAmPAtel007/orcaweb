@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { founder, site } from "@/content/site";
-import type { ContactSettings } from "@/lib/settings-shared";
+import type { ContactSettings } from "@/lib/settings/settings-shared";
 import { servicePath, services } from "@/content/services";
 
 export const abs = (path: string) => new URL(path, site.url).toString();

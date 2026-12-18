@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
-import type { Enquiry } from "@/lib/enquiries";
-import { SECTIONS, type ContactSettings, type HomeSettings, type SectionSettings, type SettingsGroup, type SiteSettings } from "@/lib/settings-shared";
+import type { Enquiry } from "@/lib/contact/enquiries";
+import { SECTIONS, type ContactSettings, type HomeSettings, type SectionSettings, type SettingsGroup, type SiteSettings } from "@/lib/settings/settings-shared";
 import {
   deleteEnquiry,
   readAllEnquiries,
