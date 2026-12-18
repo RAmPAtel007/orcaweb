@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { DATA_DIR, readJson, updateJson } from "./data-dir";
+import { DATA_DIR, readJson, updateJson } from "@/lib/data-dir";
 
 /**
  * Client logos managed from /admin, stored in <DATA_DIR>/clients.json, with uploaded logo

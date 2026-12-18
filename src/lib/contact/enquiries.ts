@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { readJson, updateJson } from "./data-dir";
+import { readJson, updateJson } from "@/lib/data-dir";
 
 /**
  * Contact-form submissions, kept in <DATA_DIR>/enquiries.json so they're visible in /admin

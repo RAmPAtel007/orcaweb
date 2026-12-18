@@ -5,9 +5,9 @@ import { AnimationController } from "@/components/layout/AnimationController";
 import { ClientGrid } from "@/components/sections/ClientGrid";
 import { PageHero } from "@/components/sections/PageHero";
 import { CtaSection } from "@/components/sections/Shared";
-import { getPublicClients } from "@/lib/clients";
+import { getPublicClients } from "@/lib/clients/clients";
 import { JsonLd, breadcrumbLd, pageMeta } from "@/lib/seo";
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings/settings";
 
 export const metadata = pageMeta({
   title: "Our Clients",

@@ -12,12 +12,12 @@ import {
   loginBlocked,
   noteFailedLogin,
   startSession,
-} from "@/lib/admin-auth";
-import { CLIENTS_TAG, cleanUrl } from "@/lib/clients";
-import { markAllRead, patchEnquiry, removeEnquiry } from "@/lib/enquiries";
-import { deleteLogo, mutateClients, newId, saveLogo } from "@/lib/clients-store";
-import { SETTINGS_TAG, saveSettingsGroup } from "@/lib/settings";
-import { SECTIONS, type HomeSettings, type SectionSettings, type SettingsGroup } from "@/lib/settings-shared";
+} from "@/lib/admin/admin-auth";
+import { CLIENTS_TAG, cleanUrl } from "@/lib/clients/clients";
+import { markAllRead, patchEnquiry, removeEnquiry } from "@/lib/contact/enquiries";
+import { deleteLogo, mutateClients, newId, saveLogo } from "@/lib/clients/clients-store";
+import { SETTINGS_TAG, saveSettingsGroup } from "@/lib/settings/settings";
+import { SECTIONS, type HomeSettings, type SectionSettings, type SettingsGroup } from "@/lib/settings/settings-shared";
 
 export type FormState = { ok?: string; error?: string; at?: number };
 

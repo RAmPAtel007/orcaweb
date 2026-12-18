@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { posts, postPath } from "@/content/blog";
 import { servicePath, services } from "@/content/services";
 import { abs } from "@/lib/seo";
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings/settings";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { site } = await getSettings();
