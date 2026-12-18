@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicClient } from "@/lib/clients";
+import type { PublicClient } from "@/lib/clients/clients";
 import { trackClientClick } from "@/components/layout/Tracker";
 
 /**

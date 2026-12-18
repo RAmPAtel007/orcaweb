@@ -1,6 +1,6 @@
 import { connection } from "next/server";
-import { isAdmin } from "@/lib/admin-auth";
-import { readEnquiries } from "@/lib/enquiries";
+import { isAdmin } from "@/lib/admin/admin-auth";
+import { readEnquiries } from "@/lib/contact/enquiries";
 
 /** Admin-only CSV download of all enquiries (opens in Excel / Google Sheets). */
 export async function GET() {

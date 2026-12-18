@@ -7,8 +7,8 @@ import { ReadMore } from "@/components/ui/ReadMore";
 import { OceanMorphLazy } from "@/components/three/LazyScene";
 import { MagneticButton, Arrow } from "@/components/ui/Magnetic";
 import { categories, getService, servicePath, services } from "@/content/services";
-import { getSettings } from "@/lib/settings";
-import { phoneHref } from "@/lib/settings-shared";
+import { getSettings } from "@/lib/settings/settings";
+import { phoneHref } from "@/lib/settings/settings-shared";
 import { JsonLd, abs, breadcrumbLd, pageMeta } from "@/lib/seo";
 
 export function generateStaticParams() {

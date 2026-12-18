@@ -14,7 +14,7 @@ import { posts } from "@/content/blog";
 import { servicePath, services } from "@/content/services";
 import { home, processHome } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
-import { getSettings } from "@/lib/settings";
+import { getSettings } from "@/lib/settings/settings";
 
 export const metadata = pageMeta({
   title: "OrcaWeb Digital — Dominate the Digital Ocean | Digital Marketing Agency in Indore",

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { adminConfigProblem, isAdmin } from "@/lib/admin-auth";
-import { logoSrc } from "@/lib/clients";
-import { readClients } from "@/lib/clients-store";
-import { readSettingsFresh } from "@/lib/settings";
+import { adminConfigProblem, isAdmin } from "@/lib/admin/admin-auth";
+import { logoSrc } from "@/lib/clients/clients";
+import { readClients } from "@/lib/clients/clients-store";
+import { readSettingsFresh } from "@/lib/settings/settings";
 import Link from "next/link";
 import { logout } from "./actions";
 import { AddClientForm, ClientRow, LoginForm } from "./AdminUI";
 import { AdminTabs, ContactForm, EnquiriesPanel, HomeTextForm, SectionsForm, SiteSettingsForm } from "./SettingsUI";
 import { Dashboard } from "./Dashboard";
 import { buildDashboard } from "./dashboard-data";
-import { readEnquiries } from "@/lib/enquiries";
+import { readEnquiries } from "@/lib/contact/enquiries";
 
 export const metadata: Metadata = {
   title: "Admin",

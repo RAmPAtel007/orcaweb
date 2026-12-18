@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { LOGO_DIR, LOGO_FILE_RE } from "@/lib/clients-store";
+import { LOGO_DIR, LOGO_FILE_RE } from "@/lib/clients/clients-store";
 
 const TYPES: Record<string, string> = {
   png: "image/png",

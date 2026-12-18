@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { str, validateContact, type ContactPayload } from "@/lib/contact-schema";
-import { addEnquiry, patchEnquiry, type DeliveryStatus } from "@/lib/enquiries";
-import { readSettingsFresh } from "@/lib/settings";
+import { str, validateContact, type ContactPayload } from "@/lib/contact/contact-schema";
+import { addEnquiry, patchEnquiry, type DeliveryStatus } from "@/lib/contact/enquiries";
+import { readSettingsFresh } from "@/lib/settings/settings";
 
 /**
  * Contact form endpoint. Every enquiry is saved (visible in /admin → Enquiries) and then
